@@ -12,6 +12,7 @@ import { Analytics } from "@vercel/analytics/next";
 
 export default function Home() {
   return (
+    <div style={{ marginTop: "72px" }}>
     <CurrencyProvider>
       <Navbar />
       <main className="min-h-screen bg-gray-50">
@@ -26,5 +27,7 @@ export default function Home() {
       <Footer />
       <Analytics />
     </CurrencyProvider>
+    
+    </div>
   );
 }

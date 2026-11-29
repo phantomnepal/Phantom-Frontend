@@ -16,7 +16,7 @@ export default async function DashboardLayout({
     console.log("Refresh Token Exists:", !!refreshToken);
 
     const response = await api.get(
-      `http://localhost:3000/api/general_apis/product/`,
+      `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/general_apis/product/`,
       {
         headers: {
           Cookie: `access_token=${accessToken}; refresh_token=${refreshToken}`,

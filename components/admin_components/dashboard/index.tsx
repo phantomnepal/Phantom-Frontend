@@ -5,7 +5,7 @@ function Dashboard() {
 
   const handleProduct = async () => {
     const response = await api.get(
-      "http://localhost:3000/api/general_apis/product/"
+      "/api/general_apis/product/"
     );
 
     console.log("Products response:", response.data);

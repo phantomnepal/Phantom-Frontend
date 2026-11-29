@@ -9,7 +9,9 @@ export default function PublicLayout({
   return (
     <CurrencyProvider>
       <Navbar />
-      <div id="main-content">{children}</div>
+      <div id="main-content" style={{ marginTop: "72px" }}>
+        {children}
+      </div>
       <Footer />
       <Analytics />
     </CurrencyProvider>

@@ -29,9 +29,11 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={cn("font-sans", geist.variable)}>
-      <body className={`${inter.variable} ${sora.variable} antialiased`} style={{ marginTop: "72px" }}>
+      <body className={`${inter.variable} ${sora.variable} antialiased`} >
         <Providers>
-          {children}
+         <div >
+              {children}
+         </div>
         </Providers>
         <Toaster/>
       </body>
