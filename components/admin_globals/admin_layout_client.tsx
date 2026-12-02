@@ -8,17 +8,11 @@ export default function AdminLayoutClient({
 }: {
   children: React.ReactNode;
 }) {
-
-
   return (
-    <div className="flex">
-     
-        <Sidebar />
- 
+    <div className="mt-10">
+      <Sidebar />
 
-      <main>
-        {children}
-      </main>
+      <main>{children}</main>
     </div>
   );
 }

@@ -36,12 +36,12 @@ export default function Sidebar() {
           animate={{ x: 0 }}
           exit={{ x: -300 }}
           transition={{ duration: 0.3, ease: "easeOut" }}
-          className="pointer-events-auto w-64 min-h-screen rounded-tr-2xl rounded-br-2xl border border-white bg-primary shadow-xl p-6 flex flex-col"
+          className="pointer-events-auto w-64 min-h-screen rounded-tr-2xl rounded-br-2xl border border-white bg-gray-200 shadow-xl p-6 flex flex-col"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Sidebar Header */}
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-white">
+            <h2 className="text-xl font-bold text-[var(--primary-text)]">
               Menu
             </h2>
           </div>
@@ -60,10 +60,10 @@ export default function Sidebar() {
                 <li key={item.href}>
                   {/* Main Menu Item */}
                   <div
-                    className={`flex items-center justify-between font-semibold border-b border-white/20 px-3 py-3 rounded-md transition-colors ${
+                    className={`flex items-center justify-between font-semibold border-b border-gray/20 px-3 py-3 rounded-md text-black transition-colors ${
                       isParentActive
-                        ? "bg-secondary text-white"
-                        : "hover:bg-white/10"
+                        ? " text-[var(--primary-text)] bg-[var(--primary-text)]/60"
+                        : "hover:bg-[var(--primary-text)]/60"
                     }`}
                   >
                     {hasChildren ? (
@@ -107,10 +107,10 @@ export default function Sidebar() {
                             <li key={child.href}>
                               <Link
                                 href={child.href}
-                                className={`block text-sm px-4 py-2 rounded-md transition-colors ${
+                                className={`block text-sm px-4 py-2 rounded-md transition-colors  ${
                                   isChildActive
-                                    ? "bg-secondary text-white font-semibold"
-                                    : "text-white/80 hover:bg-white/10 hover:text-white"
+                                    ? " text-[var(--primary-text)] font-semibold"
+                                    : "text-black hover:bg-[var(--primary-text)]/40 hover:text-white"
                                 }`}
                               >
                                 {child.label}
