@@ -1,14 +1,11 @@
 import {AdminUsersResponse } from './user_types';
 import AdminUsersTable from './admin_user_list_table';
+import Container from '@/components/admin_globals/container';
 export default function AdminUsersListIndex({ adminUsersData }: { adminUsersData: AdminUsersResponse }) {
-    console.log('Admin Users Data:', adminUsersData); 
-
-
-
     return(
-        <div>
-            <h1>List of Admin Users</h1>
+        <Container>
             <AdminUsersTable adminUsers={adminUsersData.data} />
-        </div>
+        </Container>
+        
     )
 }

@@ -1,20 +1,30 @@
-
+"use client";
 import { AdminUser } from "./user_types";
-
+import { useRouter } from "next/navigation";
 export default function AdminUsersTable({
   adminUsers,
 }: {
   adminUsers: AdminUser[];
 }) {
+  const router = useRouter()
+  const handleEdit=()=>{
+    console.log("Edit button clicked");
+  }
+  const handleDelete=()=>{
+    console.log("Delete button clicked");
+  }
+  const addUsers=()=>{
+    router.push('/admin/admin-user/add')
+  }
   return (
-    <div className="w-full space-y-4">
-      <div>
+    <div className="w-full">
+      <div className="flex justify-between mb-2">
         <h1 className="text-2xl font-semibold text-gray-800">
           Admin Users
         </h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Manage and view all registered admin users.
-        </p>
+
+        <button onClick={addUsers} className="cursor-pointer rounded-md bg-blue-500 px-4 py-2 text-white text-xs font-semibold hover:bg-blue-600">+ Add Users</button>
+       
       </div>
 
       <div className="w-full overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
@@ -26,6 +36,12 @@ export default function AdminUsersTable({
               </th>
               <th className="border border-gray-400 px-6 py-4 text-left font-semibold">
                 Email Address
+              </th>
+              <th>
+                Edit Users
+              </th>
+              <th>
+                Delete Users
               </th>
             </tr>
           </thead>
@@ -46,12 +62,24 @@ export default function AdminUsersTable({
                   <td className="border border-gray-200 px-6 py-4 text-gray-600">
                     {user.email}
                   </td>
+                  <td className="border border-gray-200 px-6 py-4 text-gray-600">
+                    <button onClick={handleEdit} className="cursor-pointer rounded-md bg-blue-500 px-4 py-2 text-white hover:bg-blue-600">
+                      Edit
+                    </button>
+                  </td>
+                  <td className="border border-gray-200 px-6 py-4 text-gray-600">
+                    <button onClick={handleDelete} className="cursor-pointer rounded-md bg-red-500 px-4 py-2 text-white hover:bg-red-600">
+                      Delete
+                    </button>
+                  </td>
                 </tr>
+  
               ))
+              
             ) : (
               <tr>
                 <td
-                  colSpan={2}
+                  colSpan={4}
                   className="border border-gray-200 px-6 py-8 text-center text-gray-500"
                 >
                   No admin users found.

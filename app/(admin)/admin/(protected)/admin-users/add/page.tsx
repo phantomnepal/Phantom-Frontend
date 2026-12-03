@@ -1,10 +1,7 @@
-
+import AddAdminUsersIndex from "@/components/admin_components/admin_users/add_users_components";
 
 export default function AdminAddUsersPage() {
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-4">Add Admin User</h1>
-      {/* Add your admin user form here */}
-    </div>
+    <AddAdminUsersIndex/>
   );
 }

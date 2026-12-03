@@ -31,8 +31,10 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
       
       <SessionMonitor />
       <AdminLayoutClient>
-        <h1 className="text-2xl font-bold mb-4 ml-70 position-fixed inset-0">Welcome Admin</h1>
-        <main className="ml-70">{children}</main>
+        <div className="flex justify-center items-center">
+          <h1 className="text-4xl font-bold mb-4 ml-70 position-fixed inset-0">Welcome Admin</h1>
+        </div>
+        <main className="ml-63">{children}</main>
       </AdminLayoutClient>
     </div>
   );
