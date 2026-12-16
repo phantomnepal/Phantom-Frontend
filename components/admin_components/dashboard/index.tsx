@@ -1,24 +1,24 @@
 'use client'
 import api from "@/lib/axios/axios-server";
-
+import Container from "@/components/admin_globals/container";
 function Dashboard() {
 
   const handleProduct = async () => {
     const response = await api.get(
-      "http://localhost:3000/api/general_apis/product/"
+      "/api/general_apis/product/"
     );
 
     console.log("Products response:", response.data);
   };
 
   return (
-    <div>
+    <Container>
       <h1>Dashboard</h1>
 
       <button onClick={handleProduct}>
         Product
       </button>
-    </div>
+    </Container>
   );
 }
 

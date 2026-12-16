@@ -4,6 +4,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 // import AdminSidebar from "@/app/components/admin_components/admin_globals/sidebar";
+import AdminLayoutClient from "@/components/admin_globals/admin_layout_client";
 import SessionMonitor from "@/components/admin_components/session_monitoring";
 const verifyAdmin = cache(async () => {
   const refresh = (await cookies()).get("refresh_token")?.value;
@@ -27,8 +28,14 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
   return (
     <div className="min-h-screen">
       {/* <AdminSidebar /> */}
+      
       <SessionMonitor />
-      <main className="ml-70 pt-5 min-h-screen">{children}</main>
+      <AdminLayoutClient>
+        <div className="flex justify-center items-center">
+          <h1 className="text-4xl font-bold mb-4 ml-70 position-fixed inset-0">Welcome Admin</h1>
+        </div>
+        <main className="ml-63">{children}</main>
+      </AdminLayoutClient>
     </div>
   );
 }

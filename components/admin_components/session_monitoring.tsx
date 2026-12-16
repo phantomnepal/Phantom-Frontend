@@ -35,7 +35,6 @@ export default function SessionMonitor() {
         }
 
         // Backend or network error
-        console.error("Session check failed:", error);
         toast.error("Unable to verify session. Please try again later.");
 
       } finally {
