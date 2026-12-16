@@ -34,7 +34,6 @@ export default function LoginForm() {
     },
 
     onSuccess: (response) => {
-      console.log("Login API success:", response);
 
       toast.success("Login successful!");
 
@@ -43,7 +42,6 @@ export default function LoginForm() {
     },
 
     onError: (error) => {
-      console.error("Login API failed:", error);
 
       toast.error("Login failed");
     },

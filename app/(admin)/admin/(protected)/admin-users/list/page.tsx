@@ -9,7 +9,7 @@ export default async function AdminUsersListPage() {
 
   // 3. Forward the cookie to your Next.js BFF
   const response = await apiBff.get(
-    `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/backend/admin/users/`,
+    `/api/backend/admin/users/`,
   );
 
   const adminUsersData = response.data;

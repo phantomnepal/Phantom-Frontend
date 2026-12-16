@@ -1,6 +1,6 @@
 'use client'
 import api from "@/lib/axios/axios-server";
-
+import Container from "@/components/admin_globals/container";
 function Dashboard() {
 
   const handleProduct = async () => {
@@ -12,13 +12,13 @@ function Dashboard() {
   };
 
   return (
-    <div>
+    <Container>
       <h1>Dashboard</h1>
 
       <button onClick={handleProduct}>
         Product
       </button>
-    </div>
+    </Container>
   );
 }
 

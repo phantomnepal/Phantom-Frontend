@@ -6,7 +6,7 @@ export async function GET() {
     // 1. Read the HttpOnly refresh token
     const refreshToken = (await cookies()).get("refresh_token")?.value;
 
-    // 2. If cookie doesn't exist, session is invalid
+    // If cookie doesn't exist, session is invalid
     if (!refreshToken) {
       return NextResponse.json(
         { authenticated: false },
@@ -14,7 +14,7 @@ export async function GET() {
       );
     }
 
-    // 3. Ask Django to validate the refresh token
+    //  Django to validate the refresh token
     const djangoResponse = await fetch(
       `${process.env.DJANGO_API_URL}/api/admin/auth/check/`,
       {
@@ -26,7 +26,7 @@ export async function GET() {
       }
     );
 
-    // 4. Django says token is invalid or expired
+    // Django says token is invalid or expired
     if ([400, 401, 403].includes(djangoResponse.status)) {
       return NextResponse.json(
         { authenticated: false },

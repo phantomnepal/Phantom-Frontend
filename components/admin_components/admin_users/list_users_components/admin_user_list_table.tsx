@@ -7,14 +7,14 @@ export default function AdminUsersTable({
   adminUsers: AdminUser[];
 }) {
   const router = useRouter()
-  const handleEdit=()=>{
-    console.log("Edit button clicked");
+  const handleEdit=(id:number)=>{
+    router.push(`/admin/admin-users/edit/${id}`)
   }
   const handleDelete=()=>{
     console.log("Delete button clicked");
   }
   const addUsers=()=>{
-    router.push('/admin/admin-user/add')
+    router.push('/admin/admin-users/add')
   }
   return (
     <div className="w-full">
@@ -63,7 +63,8 @@ export default function AdminUsersTable({
                     {user.email}
                   </td>
                   <td className="border border-gray-200 px-6 py-4 text-gray-600">
-                    <button onClick={handleEdit} className="cursor-pointer rounded-md bg-blue-500 px-4 py-2 text-white hover:bg-blue-600">
+                    <button onClick={()=>handleEdit(user.admin_user_id)
+                    } className="cursor-pointer rounded-md bg-blue-500 px-4 py-2 text-white hover:bg-blue-600">
                       Edit
                     </button>
                   </td>
