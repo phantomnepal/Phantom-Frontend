@@ -31,13 +31,13 @@ export default function Sidebar() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 pointer-events-none border border-red-500 ">
+    <div className="fixed inset-0 z-50 pointer-events-none  ">
         <motion.div
           initial={{ x: -300 }}
           animate={{ x: 0 }}
           exit={{ x: -300 }}
           transition={{ duration: 0.3, ease: "easeOut" }}
-          className="pointer-events-auto w-64 min-h-screen rounded-tr-2xl rounded-br-2xl border border-red-500  bg-gray-200 shadow-xl p-6 flex flex-col justify-between "
+          className="pointer-events-auto w-64 min-h-screen rounded-tr-2xl rounded-br-2xl border border-white bg-gray-200 shadow-xl p-6 flex flex-col justify-between "
           onClick={(e) => e.stopPropagation()}
         >
           <div>
