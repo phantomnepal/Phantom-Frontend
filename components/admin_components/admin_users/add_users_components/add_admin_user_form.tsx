@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import api from "@/lib/axios/axios-server";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 
 interface AdminUserForm {
@@ -18,6 +19,7 @@ export default function AddAdminUsersForm() {
     const { register, handleSubmit, watch, formState: { errors } } = useForm<AdminUserForm>({
         mode: "onChange"
     });
+    const router=useRouter();
 
     // Watch input values
     const email = watch("email");
@@ -40,10 +42,12 @@ export default function AddAdminUsersForm() {
 
         onSuccess: (data) => {
             toast.success("Admin User added Successfully");
+            router.push("/admin/admin-users/list")
+            
         },
 
         onError: (error) => {
-            toast.error("Unable to add Admin User");
+            toast.error("Unable to add Admin user");
         }
     });
 

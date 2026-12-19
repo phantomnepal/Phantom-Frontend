@@ -11,7 +11,6 @@ export default function AdminLayoutClient({
   return (
     <div className="mt-10">
       <Sidebar />
-
       <main>{children}</main>
     </div>
   );
