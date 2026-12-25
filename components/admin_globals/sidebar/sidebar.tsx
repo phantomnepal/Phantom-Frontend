@@ -6,9 +6,13 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiChevronDown, FiChevronRight } from "react-icons/fi";
+import api from "@/lib/axios/axios-server";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const router  = useRouter()
 
   // Stores the currently expanded parent menu
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -26,9 +30,24 @@ export default function Sidebar() {
   const handleMenuClick = (label: string) => {
     setOpenMenu((prev) => (prev === label ? null : label));
   };
-  const handleLogout = ()=>{
-    console.log("Logged out")
+ const handleLogout = async () => {
+  try {
+
+    //this api revokes the refresh token from django
+    const response = await api.post("/api/backend/admin/logout/");
+
+    // this api will delete the refresh and the access tokens from the browser
+    await api.post("/api/auth/logout/");
+
+    //redirect success message
+    toast.success(response.data.message);
+
+    router.push("/admin/login");
+
+  } catch (error) {
+    toast.error("Unable to logout. Please try again.");
   }
+};
 
   return (
     <div className="fixed inset-0 z-50 pointer-events-none  ">

@@ -58,24 +58,263 @@ function isAccessTokenExpired(token?: string): boolean {
   }
 }
 
+// export async function proxy(req: NextRequest) {
+//   const { pathname } = req.nextUrl;
+
+//   const accessToken = req.cookies.get("access_token")?.value;
+//   const refreshToken = req.cookies.get("refresh_token")?.value;
+
+//   // ==========================================
+//   // 1. LOGIN PAGE PROTECTION
+//   // ==========================================
+
+//   if (PUBLIC_ADMIN_PATHS.includes(pathname)) {
+
+//     // No refresh token: allow user to log in.
+//     if (!refreshToken) {
+//       return NextResponse.next();
+//     }
+
+//     try {
+//       if (!DJANGO_API_URL) {
+//         throw new Error("DJANGO_API_URL is not configured");
+//       }
+
+//       // Verify refresh token with Django.
+//       const djangoResponse = await axios.post(
+//         `${DJANGO_API_URL}/api/admin/refresh/access-token/`,
+//         {},
+//         {
+//           headers: {
+//             Cookie: `refresh_token=${refreshToken}`,
+//             "Content-Type": "application/json",
+//           },
+//           timeout: 10000,
+//         }
+//       );
+
+//       const newAccessToken = djangoResponse.data.access_token;
+
+//       if (!newAccessToken) {
+//         throw new Error("New access token not received");
+//       }
+
+//       // Valid refresh token: redirect to dashboard.
+//       const response = NextResponse.redirect(
+//         new URL("/admin/dashboard", req.url)
+//       );
+
+//       // Update access token cookie.
+//       response.cookies.set("access_token", newAccessToken, {
+//         httpOnly: true,
+//         secure: process.env.NODE_ENV === "production",
+//         sameSite: "lax",
+//         path: "/",
+//         maxAge: 60 * 15,
+//       });
+
+//       return response;
+
+//     } catch (error) {
+//       console.error("Login session verification failed:", error);
+
+//       // Invalid/expired/revoked refresh token.
+//       if (
+//         axios.isAxiosError(error) &&
+//         [400, 401].includes(error.response?.status ?? 0)
+//       ) {
+//         const response = NextResponse.next();
+
+//         response.cookies.delete("access_token");
+//         response.cookies.delete("refresh_token");
+
+//         return response;
+//       }
+
+//       // Backend unavailable: allow login page,
+//       // but don't delete potentially valid cookies.
+//       return NextResponse.next();
+//     }
+//   }
+
+//   // ==========================================
+//   // 2. PROTECTED ADMIN ROUTES
+//   // ==========================================
+
+//   // Access token is valid: continue.
+//   if (!isAccessTokenExpired(accessToken)) {
+//     return NextResponse.next();
+//   }
+
+//   // No refresh token: redirect to login.
+//   if (!refreshToken) {
+//     const response = NextResponse.redirect(
+//       new URL("/admin/login?expire=true", req.url)
+//     );
+
+//     response.cookies.delete("access_token");
+//     response.cookies.delete("refresh_token");
+
+//     return response;
+//   }
+
+//   try {
+//     if (!DJANGO_API_URL) {
+//       throw new Error("DJANGO_API_URL is not configured");
+//     }
+
+//     // Refresh access token through Django.
+//     const djangoResponse = await axios.post(
+//       `${DJANGO_API_URL}/api/admin/refresh/access-token/`,
+//       {},
+//       {
+//         headers: {
+//           Cookie: `refresh_token=${refreshToken}`,
+//           "Content-Type": "application/json",
+//         },
+//         timeout: 10000,
+//       }
+//     );
+
+//     const newAccessToken = djangoResponse.data.access_token;
+
+//     if (!newAccessToken) {
+//       throw new Error("New access token not received");
+//     }
+
+//     // Update incoming request cookie.
+//     req.cookies.set("access_token", newAccessToken);
+
+//     // Forward updated cookies to Next.js rendering.
+//     const requestHeaders = new Headers(req.headers);
+
+//     const updatedCookieHeader = req.cookies
+//       .getAll()
+//       .map((cookie) => `${cookie.name}=${cookie.value}`)
+//       .join("; ");
+
+//     requestHeaders.set("cookie", updatedCookieHeader);
+
+//     const response = NextResponse.next({
+//       request: {
+//         headers: requestHeaders,
+//       },
+//     });
+
+//     // Update browser cookie.
+//     response.cookies.set("access_token", newAccessToken, {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       sameSite: "lax",
+//       path: "/",
+//       maxAge: 60 * 15,
+//     });
+
+//     return response;
+
+//   } catch (error) {
+//     console.error("Access token refresh failed:", error);
+
+//     const response = NextResponse.redirect(
+//       new URL("/admin/login?expire=true", req.url)
+//     );
+
+//     response.cookies.delete("access_token");
+//     response.cookies.delete("refresh_token");
+
+//     return response;
+//   }
+// }
+
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // 1. Allow public admin pages.
-  if (PUBLIC_ADMIN_PATHS.includes(pathname)) {
+  const accessToken = req.cookies.get("access_token")?.value;
+  const refreshToken = req.cookies.get("refresh_token")?.value;
+  
+//  LOGIN PAGE PROTECTION
+
+if (PUBLIC_ADMIN_PATHS.includes(pathname)) {
+
+  // CASE 1: Access token is still valid.
+  if (!isAccessTokenExpired(accessToken)) {
+    return NextResponse.redirect(
+      new URL("/admin/dashboard", req.url)
+    );
+  }
+
+  // CASE 2: Access token is expired/missing.
+  // Check whether refresh token exists.
+  if (!refreshToken) {
     return NextResponse.next();
   }
 
-  // 2. Read cookies from the incoming browser request.
-  const accessToken = req.cookies.get("access_token")?.value;
-  const refreshToken = req.cookies.get("refresh_token")?.value;
+  // CASE 3: Access token expired, but refresh token exists.
+  try {
+    if (!DJANGO_API_URL) {
+      throw new Error("DJANGO_API_URL is not configured");
+    }
 
-  // 3. If access token is valid, continue normally.
+    const djangoResponse = await axios.post(
+      `${DJANGO_API_URL}/api/admin/refresh/access-token/`,
+      {},
+      {
+        headers: {
+          Cookie: `refresh_token=${refreshToken}`,
+        },
+        timeout: 10000,
+      }
+    );
+
+    const newAccessToken = djangoResponse.data.access_token;
+
+    if (!newAccessToken) {
+      throw new Error("New access token not received");
+    }
+
+    const response = NextResponse.redirect(
+      new URL("/admin/dashboard", req.url)
+    );
+
+    response.cookies.set("access_token", newAccessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 15,
+    });
+
+    return response;
+
+  } catch (error) {
+    console.error("Login session verification failed:", error);
+
+    if (
+      axios.isAxiosError(error) &&
+      [400, 401].includes(error.response?.status ?? 0)
+    ) {
+      const response = NextResponse.next();
+
+      response.cookies.delete("access_token");
+      response.cookies.delete("refresh_token");
+
+      return response;
+    }
+
+    return NextResponse.next();
+  }
+}
+
+  // PROTECTED ADMIN ROUTES
+
+
+  // Access token is valid: continue.
   if (!isAccessTokenExpired(accessToken)) {
     return NextResponse.next();
   }
 
-  // 4. Access token is missing/expired and refresh token is missing.
+  // No refresh token: redirect to login.
   if (!refreshToken) {
     const response = NextResponse.redirect(
       new URL("/admin/login?expire=true", req.url)
@@ -92,7 +331,7 @@ export async function proxy(req: NextRequest) {
       throw new Error("DJANGO_API_URL is not configured");
     }
 
-    // 5. Call Django refresh API using Axios.
+    // Refresh access token through Django.
     const djangoResponse = await axios.post(
       `${DJANGO_API_URL}/api/admin/refresh/access-token/`,
       {},
@@ -111,10 +350,10 @@ export async function proxy(req: NextRequest) {
       throw new Error("New access token not received");
     }
 
-    // 6. Update the incoming request cookie.
+    // Update incoming request cookie.
     req.cookies.set("access_token", newAccessToken);
 
-    // 7. Forward updated cookies to the current Next.js render.
+    // Forward updated cookies to Next.js rendering.
     const requestHeaders = new Headers(req.headers);
 
     const updatedCookieHeader = req.cookies
@@ -130,7 +369,7 @@ export async function proxy(req: NextRequest) {
       },
     });
 
-    // 8. Also send the new access token to the browser.
+    // Update browser cookie.
     response.cookies.set("access_token", newAccessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -154,6 +393,7 @@ export async function proxy(req: NextRequest) {
     return response;
   }
 }
+
 
 // Run only for admin routes.
 export const config = {

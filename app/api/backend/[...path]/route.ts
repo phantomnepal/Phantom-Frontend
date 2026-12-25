@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import axios from "axios";
@@ -11,21 +10,18 @@ type RouteContext = {
   }>;
 };
 
-async function handler(
-  request: NextRequest,
-  context: RouteContext
-) {
+async function handler(request: NextRequest, context: RouteContext) {
   try {
     // 1. Read tokens from HttpOnly cookies
     const cookieStore = await cookies();
 
     const accessToken = cookieStore.get("access_token")?.value;
-    // const refreshToken = cookieStore.get("refresh_token")?.value;
+    const refreshToken = cookieStore.get("refresh_token")?.value;
 
     if (!DJANGO_API_URL) {
       return NextResponse.json(
         { message: "Django API URL is not configured" },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -47,6 +43,10 @@ async function handler(
     if (accessToken) {
       headers.Authorization = `Bearer ${accessToken}`;
     }
+    // forward the refresh token as the cookie in the header for django 
+    if (refreshToken) {
+      headers.Cookie = `refresh_token=${refreshToken}`;
+    }
 
     const contentType = request.headers.get("content-type");
 
@@ -55,10 +55,9 @@ async function handler(
     }
 
     // 5. Read request body
-    const body =
-      ["GET", "HEAD"].includes(request.method)
-        ? undefined
-        : await request.arrayBuffer();
+    const body = ["GET", "HEAD"].includes(request.method)
+      ? undefined
+      : await request.arrayBuffer();
 
     // 6. Call Django API using Axios
     const response = await axios({
@@ -76,7 +75,6 @@ async function handler(
         "Cache-Control": "no-store",
       },
     });
-
   } catch (error) {
     // 8. Handle Django API errors
     if (axios.isAxiosError(error)) {
@@ -88,7 +86,7 @@ async function handler(
         },
         {
           status: error.response?.status || 502,
-        }
+        },
       );
     }
 
@@ -96,7 +94,7 @@ async function handler(
 
     return NextResponse.json(
       { message: "Something went wrong" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
